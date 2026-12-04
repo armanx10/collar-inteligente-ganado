@@ -88,17 +88,34 @@ function formatearNumero(
     decimales = 1
 ) {
 
+    // Solo los numeros y las cadenas numericas representan mediciones.
+    // Evita convertir objetos, listas, booleanos o texto vacio en un valor.
     if (
-        valor === null ||
-        valor === undefined
+        (typeof valor !== "number" && typeof valor !== "string") ||
+        (typeof valor === "string" && valor.trim() === "")
     ) {
-
         return "--";
     }
 
+    const numero = Number(valor);
 
-    return Number(valor)
-        .toFixed(decimales);
+    if (!Number.isFinite(numero)) {
+        return "--";
+    }
+
+    return numero.toFixed(decimales);
+}
+
+
+function formatearValorAlerta(alerta) {
+
+    // En las alertas de perimetro, valor contiene latitud y longitud.
+    // El mapa muestra esa ubicacion; la tarjeta comunica el estado.
+    if (alerta.tipo === "fuera_perimetro") {
+        return "Fuera del rancho";
+    }
+
+    return formatearNumero(alerta.valor, 2);
 }
 
 
@@ -937,10 +954,7 @@ function renderizarAlertas(
 
                             <br>
 
-                            ${formatearNumero(
-                                alerta.valor,
-                                2
-                            )}
+                            ${formatearValorAlerta(alerta)}
 
                         </div>
 
