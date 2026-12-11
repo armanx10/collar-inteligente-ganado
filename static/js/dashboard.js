@@ -417,7 +417,7 @@ function crearTarjetaVaca(
                 </span>
 
                 <a
-                    href="/vaca/${encodeURIComponent(vaca.vaca_id)}"
+                    href="${window.GanadoApp.url(`/vaca/${encodeURIComponent(vaca.vaca_id)}`)}"
                     class="cattle-detail-button"
                 >
                     Ver detalle →
@@ -579,7 +579,7 @@ function crearTarjetaVaca(
     </span>
 
     <a
-        href="/vaca/${encodeURIComponent(vaca.vaca_id)}"
+        href="${window.GanadoApp.url(`/vaca/${encodeURIComponent(vaca.vaca_id)}`)}"
         class="cattle-detail-button"
     >
         Ver detalle →

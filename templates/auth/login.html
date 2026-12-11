@@ -1,0 +1,103 @@
+{% extends 'auth/base.html' %}
+
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+
+    <span class="auth-eyebrow">
+        BIENVENIDO DE NUEVO
+    </span>
+
+    <h2 id="form-title">Inicia sesión</h2>
+
+    <p class="auth-subtitle">
+        Continúa en tu espacio de trabajo.
+    </p>
+
+    {% if error %}
+        <div class="auth-error" role="alert">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="post" class="auth-form">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <input
+            type="hidden"
+            name="next"
+            value="{{ request.form.get('next', request.args.get('next', '')) }}"
+        >
+
+        <label for="email">
+            Correo electrónico
+        </label>
+
+        <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            maxlength="254"
+            autocomplete="email"
+            value="{{ request.form.get('email', '') }}"
+            placeholder="tu@correo.com"
+        >
+
+        <label for="password">
+            Contraseña
+        </label>
+
+        <div class="auth-password">
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                maxlength="256"
+                autocomplete="current-password"
+            >
+
+            <button
+                type="button"
+                data-toggle-password="password"
+                aria-pressed="false"
+            >
+                Mostrar
+            </button>
+
+        </div>
+
+        <button class="auth-submit" type="submit">
+            Entrar a mi espacio
+            <span aria-hidden="true">→</span>
+        </button>
+
+    </form>
+
+    <p class="auth-switch">
+        ¿Es tu primera visita?
+
+        <a href="{{ url_for('auth.register') }}">
+            Crea una cuenta
+        </a>
+    </p>
+
+    <div class="auth-divider">
+        <span>¿Solo quieres conocer el proyecto?</span>
+    </div>
+
+    <a
+        class="auth-secondary"
+        href="{{ url_for('auth.demo') }}"
+    >
+        Explorar demo sin registrarme
+    </a>
+
+{% endblock %}

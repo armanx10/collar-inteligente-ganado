@@ -1,13 +1,29 @@
 import os
+
+from dotenv import load_dotenv
 from pymongo import MongoClient
 
-# Lee la variable de entorno MONGO_URI si existe; si no, usa localhost para desarrollo local
-MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/")
+load_dotenv()
 
-client = MongoClient(MONGO_URI)
-db = client["ganado_inteligente"]
+MONGO_URI = os.environ.get(
+    "MONGO_URI",
+    "mongodb://localhost:27017/"
+)
 
-# Tus colecciones (mantenlas como las tenías)
+client = MongoClient(
+    MONGO_URI,
+    serverSelectionTimeoutMS=5000,
+    tz_aware=True,
+    connect=False
+)
+
+db = client[
+    os.environ.get(
+        "MONGO_DB",
+        "ganado_inteligente"
+    )
+]
+
 vacas = db["vacas"]
 collares = db["collares"]
 mediciones = db["mediciones"]

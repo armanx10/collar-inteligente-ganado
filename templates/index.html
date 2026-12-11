@@ -23,12 +23,12 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/style.css') }}"
     >
-
+{% include 'auth/head.html' %}
 </head>
 
 
 <body>
-
+{% include 'auth/toolbar.html' %}
 
     <!-- ==================================================
          NAVBAR

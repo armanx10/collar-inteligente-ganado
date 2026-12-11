@@ -16,10 +16,11 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/rancho.css') }}"
     >
+{% include 'auth/head.html' %}
 </head>
 
 <body>
-
+{% include 'auth/toolbar.html' %}
     <div class="contenedor">
 
         <header class="encabezado">
@@ -36,7 +37,10 @@
         </header>
 
 
-        <section class="panel-controles">
+        <section
+           class="panel-controles"
+         {% if is_demo %}hidden{% endif %}
+>
 
             <button id="btnDibujar" class="boton boton-principal">
                 ✏️ Dibujar rancho
@@ -71,7 +75,10 @@
         </section>
 
 
-        <section class="nombre-rancho">
+        <section
+        class="nombre-rancho"
+        {% if is_demo %}hidden{% endif %}
+>
 
             <label for="nombreRancho">
                 Nombre del rancho:

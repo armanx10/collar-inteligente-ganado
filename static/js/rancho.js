@@ -344,7 +344,7 @@ async function cargarRanchoGuardado() {
 
 
         const rancho =
-            ranchos[ranchos.length - 1];
+            ranchos[0]
 
 
         const coordenadas =

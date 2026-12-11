@@ -1,0 +1,42 @@
+{% extends 'auth/base.html' %}
+
+{% block title %}
+    No se pudo completar la solicitud
+{% endblock %}
+
+{% block content %}
+
+    <span class="auth-eyebrow">
+        REVISEMOS ESTO
+    </span>
+
+    <h2 id="form-title">
+        No se pudo continuar
+    </h2>
+
+    <p class="auth-subtitle" role="alert">
+        {{ message }}
+    </p>
+
+    <a
+        class="auth-secondary"
+        href="{{ url_for('inicio') }}"
+    >
+        Volver al inicio
+    </a>
+
+    <p class="auth-switch">
+
+        <a href="{{ url_for('auth.login') }}">
+            Iniciar sesión
+        </a>
+
+        ·
+
+        <a href="{{ url_for('auth.demo') }}">
+            Explorar demo
+        </a>
+
+    </p>
+
+{% endblock %}

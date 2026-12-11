@@ -1,0 +1,108 @@
+<div class="account-bar" aria-label="Cuenta y navegación">
+    <div class="account-bar-inner">
+
+        <a class="account-brand" href="{{ url_for('inicio') }}">
+            Ganado Inteligente
+        </a>
+
+        {% if is_demo %}
+            <span class="account-mode">
+                DEMO · SOLO LECTURA
+            </span>
+        {% elif account_user.is_authenticated %}
+            <span class="account-greeting">
+                Hola, {{ account_user.nombre }}
+            </span>
+        {% endif %}
+
+        <nav class="account-links" aria-label="Espacio de trabajo">
+
+            {% if is_demo or account_user.is_authenticated %}
+                <a href="{{ workspace_url('dashboard') }}">
+                    Dashboard
+                </a>
+
+                <a href="{{ workspace_url('pagina_ganado') }}">
+                    Ganado
+                </a>
+
+                <a href="{{ workspace_url('monitoreo') }}">
+                    Mapa
+                </a>
+
+                <a href="{{ workspace_url('pagina_rancho') }}">
+                    Rancho
+                </a>
+            {% endif %}
+
+            {% if account_user.is_authenticated %}
+
+                {% if is_demo %}
+                    <a
+                        class="account-primary"
+                        href="{{ url_for('auth.workspace') }}"
+                    >
+                        Volver a mis datos
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.demo') }}">
+                        Ver demo
+                    </a>
+
+                    <a href="{{ url_for('auth.account') }}">
+                        Mi cuenta
+                    </a>
+                {% endif %}
+
+                <form
+                    method="post"
+                    action="{{ url_for('auth.logout') }}"
+                    class="account-inline-form"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit" class="account-signout">
+                        Salir
+                    </button>
+                </form>
+
+            {% else %}
+
+                {% if not is_demo %}
+                    <a href="{{ url_for('auth.demo') }}">
+                        Explorar demo
+                    </a>
+                {% endif %}
+
+                <a href="{{ url_for('auth.login') }}">
+                    Iniciar sesión
+                </a>
+
+                <a
+                    class="account-primary"
+                    href="{{ url_for('auth.register') }}"
+                >
+                    Crear cuenta
+                </a>
+
+            {% endif %}
+        </nav>
+
+    </div>
+</div>
+
+{% if is_demo %}
+    <aside class="demo-notice" role="note">
+        <strong>
+            Estás explorando una demostración con datos simulados.
+        </strong>
+
+        Puedes consultar animales, gráficas y el mapa.
+        Para guardar tus registros, crea una cuenta
+        o vuelve a tu espacio.
+    </aside>
+{% endif %}

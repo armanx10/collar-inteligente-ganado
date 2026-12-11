@@ -1,559 +1,115 @@
+import argparse
 import random
 import time
 from datetime import datetime, timezone
 
 import requests
 
-
-# ==========================================
-# CONFIGURACIÓN
-# ==========================================
-
-API_URL = "http://127.0.0.1:5000"
-
-INTERVALO_SEGUNDOS = 30
+from cliente_api import ClienteGanado
 
 
-# ==========================================
-# ESTADO SIMULADO
-# ==========================================
-
-# Posición inicial simulada de cada vaca
 ubicaciones = {}
-
-# Batería simulada de cada collar
 baterias = {}
+centro = [-103.7245, 19.2431]
 
-
-# ==========================================
-# OBTENER VACAS DESDE FLASK
-# ==========================================
-
-def obtener_vacas():
-
-    try:
-
-        respuesta = requests.get(
-            f"{API_URL}/api/vacas",
-            timeout=10
-        )
-
-        if respuesta.status_code != 200:
-
-            print(
-                "Error obteniendo vacas:",
-                respuesta.status_code
-            )
-
-            return []
-
-        return respuesta.json()
-
-    except requests.exceptions.ConnectionError:
-
-        print()
-        print("❌ No se pudo conectar con Flask.")
-        print("Asegúrate de ejecutar:")
-        print()
-        print("python app.py")
-        print()
-
-        return []
-
-    except Exception as error:
-
-        print(
-            "Error obteniendo vacas:",
-            error
-        )
-
-        return []
-
-
-# ==========================================
-# CREAR UBICACIÓN INICIAL
-# ==========================================
 
 def obtener_ubicacion(vaca_id):
-
     if vaca_id not in ubicaciones:
-
-        ubicaciones[vaca_id] = {
-
-            "longitud": -103.0000
-            + random.uniform(-0.002, 0.002),
-
-            "latitud": 19.0000
-            + random.uniform(-0.002, 0.002)
-        }
-
-    else:
-
-        ubicaciones[vaca_id]["longitud"] += random.uniform(
-            -0.0001,
-            0.0001
-        )
-
-        ubicaciones[vaca_id]["latitud"] += random.uniform(
-            -0.0001,
-            0.0001
-        )
-
-    return {
-
-        "type": "Point",
-
-        "coordinates": [
-
-            ubicaciones[vaca_id]["longitud"],
-
-            ubicaciones[vaca_id]["latitud"]
-
+        ubicaciones[vaca_id] = [
+            centro[0] + random.uniform(-0.0003, 0.0003),
+            centro[1] + random.uniform(-0.0003, 0.0003),
         ]
-    }
+    else:
+        ubicaciones[vaca_id][0] += random.uniform(-0.0001, 0.0001)
+        ubicaciones[vaca_id][1] += random.uniform(-0.0001, 0.0001)
 
+    ubicaciones[vaca_id][0] = max(-180, min(180, ubicaciones[vaca_id][0]))
+    ubicaciones[vaca_id][1] = max(-90, min(90, ubicaciones[vaca_id][1]))
+    return {"type": "Point", "coordinates": list(ubicaciones[vaca_id])}
 
-# ==========================================
-# OBTENER BATERÍA
-# ==========================================
 
 def obtener_bateria(vaca_id):
-
     if vaca_id not in baterias:
-
-        baterias[vaca_id] = round(
-            random.uniform(3.80, 4.15),
-            2
-        )
-
+        baterias[vaca_id] = random.uniform(3.80, 4.15)
     else:
+        baterias[vaca_id] = max(3.20, baterias[vaca_id] - random.uniform(0.005, 0.02))
+    return round(baterias[vaca_id], 2)
 
-        baterias[vaca_id] -= random.uniform(
-            0.005,
-            0.02
-        )
-
-        baterias[vaca_id] = max(
-            3.20,
-            baterias[vaca_id]
-        )
-
-    return round(
-        baterias[vaca_id],
-        2
-    )
-
-
-# ==========================================
-# GENERAR MEDICIÓN
-# ==========================================
 
 def generar_medicion(vaca):
-
     vaca_id = vaca["vaca_id"]
 
-    collar_id = vaca["collar_id"]
-
-
-    # --------------------------------------
-    # TEMPERATURA
-    # --------------------------------------
-
-    temperatura = round(
-        random.uniform(
-            38.0,
-            39.5
-        ),
-        2
-    )
-
-
-    # --------------------------------------
-    # FRECUENCIA CARDIACA
-    # --------------------------------------
-
-    frecuencia_cardiaca = random.randint(
-        65,
-        85
-    )
-
-
-    # --------------------------------------
-    # FRECUENCIA RESPIRATORIA
-    # --------------------------------------
-
-    frecuencia_respiratoria = random.randint(
-        20,
-        30
-    )
-
-
-    # --------------------------------------
-    # ACELERÓMETRO
-    # --------------------------------------
-
-    acelerometro = {
-
-        "x": round(
-            random.uniform(
-                -1.0,
-                1.0
-            ),
-            3
-        ),
-
-        "y": round(
-            random.uniform(
-                -1.0,
-                1.0
-            ),
-            3
-        ),
-
-        "z": round(
-            random.uniform(
-                0.5,
-                1.2
-            ),
-            3
-        )
-    }
-
-
-    # --------------------------------------
-    # GIROSCOPIO
-    # --------------------------------------
-
-    giroscopio = {
-
-        "x": round(
-            random.uniform(
-                -0.2,
-                0.2
-            ),
-            3
-        ),
-
-        "y": round(
-            random.uniform(
-                -0.2,
-                0.2
-            ),
-            3
-        ),
-
-        "z": round(
-            random.uniform(
-                -0.2,
-                0.2
-            ),
-            3
-        )
-    }
-
-
-    # --------------------------------------
-    # MOVIMIENTOS RUMINALES
-    # --------------------------------------
-
-    movimientos_ruminales = random.randint(
-        10,
-        25
-    )
-
-
-    # --------------------------------------
-    # GANANCIA DE PESO
-    # --------------------------------------
-
-    ganancia_diaria_peso = round(
-        random.uniform(
-            0.30,
-            0.75
-        ),
-        2
-    )
-
-
-    # --------------------------------------
-    # ÍNDICE DE RIESGO PARASITARIO
-    # --------------------------------------
-
-    indice_riesgo_parasitario = round(
-        random.uniform(
-            0.05,
-            0.80
-        ),
-        2
-    )
-
-
-    # --------------------------------------
-    # UBICACIÓN
-    # --------------------------------------
-
-    ubicacion = obtener_ubicacion(
-        vaca_id
-    )
-
-
-    # --------------------------------------
-    # BATERÍA
-    # --------------------------------------
-
-    voltaje_bateria = obtener_bateria(
-        vaca_id
-    )
-
-
-    # --------------------------------------
-    # DOCUMENTO
-    # --------------------------------------
-
-    medicion = {
-
-        "timestamp": datetime.now(
-            timezone.utc
-        ).isoformat(),
-
-        "metadata": {
-
-            "vaca_id": vaca_id,
-
-            "collar_id": collar_id
-        },
-
-        "temperatura": temperatura,
-
-        "frecuencia_cardiaca":
-            frecuencia_cardiaca,
-
-        "frecuencia_respiratoria":
-            frecuencia_respiratoria,
-
+    return {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "origen": "simulador",
+        "metadata": {"vaca_id": vaca_id, "collar_id": vaca["collar_id"]},
+        "temperatura": round(random.uniform(38.0, 39.5), 2),
+        "frecuencia_cardiaca": random.randint(65, 85),
+        "frecuencia_respiratoria": random.randint(20, 30),
         "movimiento": {
-
-            "acelerometro":
-                acelerometro,
-
-            "giroscopio":
-                giroscopio
+            "acelerometro": {
+                "x": round(random.uniform(-1.0, 1.0), 3),
+                "y": round(random.uniform(-1.0, 1.0), 3),
+                "z": round(random.uniform(0.5, 1.2), 3),
+            },
+            "giroscopio": {
+                eje: round(random.uniform(-0.2, 0.2), 3)
+                for eje in ("x", "y", "z")
+            },
         },
-
-        "movimientos_ruminales":
-            movimientos_ruminales,
-
-        "ganancia_diaria_peso_estimada":
-            ganancia_diaria_peso,
-
-        "indice_riesgo_parasitario":
-            indice_riesgo_parasitario,
-
-        "ubicacion":
-            ubicacion,
-
-        "voltaje_bateria":
-            voltaje_bateria
+        "movimientos_ruminales": random.randint(10, 25),
+        "ganancia_diaria_peso_estimada": round(random.uniform(0.30, 0.75), 2),
+        "indice_riesgo_parasitario": round(random.uniform(0.05, 0.80), 2),
+        "ubicacion": obtener_ubicacion(vaca_id),
+        "voltaje_bateria": obtener_bateria(vaca_id),
     }
 
-    return medicion
+
+def ejecutar_simulador(una_vez=False, intervalo=30):
+    cliente = ClienteGanado()
+
+    ranchos = cliente.ranchos()
+    if ranchos:
+        vertices = ranchos[0]["ubicacion"]["coordinates"][0][:-1]
+        if vertices:
+            centro[:] = [
+                sum(p[0] for p in vertices) / len(vertices),
+                sum(p[1] for p in vertices) / len(vertices),
+            ]
+
+    print("Simulador de collar inteligente | Datos de prueba")
+    while True:
+        vacas = cliente.vacas_activas()
+        if not vacas:
+            print("Registra un animal activo con un collar en la sección Ganado.")
+
+        for vaca in vacas:
+            medicion = generar_medicion(vaca)
+            cliente.enviar_medicion(medicion)
+            print(f"{vaca['nombre']} | {medicion['temperatura']} °C | Medición guardada")
+
+        if una_vez:
+            return
+        time.sleep(intervalo)
 
 
-# ==========================================
-# ENVIAR MEDICIÓN A FLASK
-# ==========================================
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--una-vez", action="store_true")
+    parser.add_argument("--intervalo", type=int, default=30)
+    args = parser.parse_args()
 
-def enviar_medicion(medicion, nombre_vaca):
+    if args.intervalo < 5:
+        parser.error("El intervalo mínimo es de 5 segundos.")
 
     try:
+        ejecutar_simulador(args.una_vez, args.intervalo)
+    except KeyboardInterrupt:
+        print("Simulador detenido.")
+    except (ValueError, RuntimeError, requests.RequestException) as error:
+        print(f"No se pudo continuar: {error}")
+        raise SystemExit(1) from None
 
-        respuesta = requests.post(
-
-            f"{API_URL}/api/mediciones",
-
-            json=medicion,
-
-            timeout=10
-        )
-
-
-        if respuesta.status_code == 201:
-
-            print(
-
-                f"✓ {nombre_vaca} | "
-
-                f"Temp: "
-                f"{medicion['temperatura']} °C | "
-
-                f"FC: "
-                f"{medicion['frecuencia_cardiaca']} BPM | "
-
-                f"FR: "
-                f"{medicion['frecuencia_respiratoria']} RPM | "
-
-                f"Batería: "
-                f"{medicion['voltaje_bateria']} V | "
-
-                f"Guardada por Flask"
-
-            )
-
-            return True
-
-
-        else:
-
-            print(
-
-                f"❌ Error para {nombre_vaca} | "
-
-                f"HTTP {respuesta.status_code} | "
-
-                f"{respuesta.text}"
-
-            )
-
-            return False
-
-
-    except requests.exceptions.ConnectionError:
-
-        print()
-        print(
-            "❌ No se pudo conectar con Flask."
-        )
-        print(
-            "Asegúrate de tener "
-            "python app.py ejecutándose."
-        )
-        print()
-
-        return False
-
-
-    except Exception as error:
-
-        print(
-
-            f"❌ Error enviando "
-            f"{nombre_vaca}: {error}"
-
-        )
-
-        return False
-
-
-# ==========================================
-# SIMULADOR
-# ==========================================
-
-def ejecutar_simulador():
-
-    print()
-    print(
-        "=========================================="
-    )
-    print(
-        "      SIMULADOR DE COLLAR INTELIGENTE"
-    )
-    print(
-        "=========================================="
-    )
-
-    print(
-        f"Intervalo: "
-        f"{INTERVALO_SEGUNDOS} segundos"
-    )
-
-    print(
-        f"API: {API_URL}"
-    )
-
-    print()
-
-
-    while True:
-
-        try:
-
-            vacas = obtener_vacas()
-
-
-            if not vacas:
-
-                print(
-                    "No se encontraron vacas."
-                )
-
-                time.sleep(
-                    INTERVALO_SEGUNDOS
-                )
-
-                continue
-
-
-            print()
-
-            print(
-                f"[{datetime.now().strftime('%H:%M:%S')}] "
-                f"Generando mediciones..."
-            )
-
-            print()
-
-
-            for vaca in vacas:
-
-                medicion = generar_medicion(
-                    vaca
-                )
-
-                enviar_medicion(
-                    medicion,
-                    vaca["nombre"]
-                )
-
-
-            print()
-
-            print(
-                f"Esperando "
-                f"{INTERVALO_SEGUNDOS} segundos..."
-            )
-
-            time.sleep(
-                INTERVALO_SEGUNDOS
-            )
-
-
-        except KeyboardInterrupt:
-
-            print()
-            print(
-                "Simulador detenido."
-            )
-
-            break
-
-
-        except Exception as error:
-
-            print()
-            print(
-                "❌ Error general:",
-                error
-            )
-
-            time.sleep(
-                INTERVALO_SEGUNDOS
-            )
-
-
-# ==========================================
-# INICIO
-# ==========================================
 
 if __name__ == "__main__":
-
-    ejecutar_simulador()
+    main()

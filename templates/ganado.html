@@ -16,12 +16,12 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/ganado.css') }}"
     >
-
+{% include 'auth/head.html' %}
 </head>
 
 
 <body>
-
+{% include 'auth/toolbar.html' %}
 
 <div class="pagina">
 
@@ -82,7 +82,10 @@
              FORMULARIO
              ====================================== -->
 
-        <section class="panel formulario-panel">
+        <section
+        class="panel formulario-panel"
+        {% if is_demo %}hidden{% endif %}
+>
 
 
             <div class="panel-titulo">

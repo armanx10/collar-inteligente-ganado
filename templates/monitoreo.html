@@ -16,10 +16,11 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/monitoreo.css') }}"
     >
+{% include 'auth/head.html' %}
 </head>
 
 <body>
-
+{% include 'auth/toolbar.html' %}
 <div class="pagina">
 
     <header class="encabezado">

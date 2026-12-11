@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>
+        {% block title %}Tu cuenta{% endblock %}
+        | Ganado Inteligente
+    </title>
+
+    {% include 'auth/head.html' %}
+</head>
+
+<body class="auth-page">
+
+    {% include 'auth/toolbar.html' %}
+
+    <main class="auth-layout">
+
+        <section class="auth-intro" aria-label="Sobre el proyecto">
+
+            <span class="auth-eyebrow">
+                TECNOLOGÍA APLICADA AL CAMPO
+            </span>
+
+            <h1>
+                Tu ganado.<br>
+                Tu espacio.
+            </h1>
+
+            <p>
+                Organiza tus animales y consulta sus
+                mediciones en un solo lugar.
+            </p>
+
+            <ul class="auth-benefits">
+                <li>
+                    <span aria-hidden="true">01</span>
+                    Registra animales y asigna sus collares.
+                </li>
+
+                <li>
+                    <span aria-hidden="true">02</span>
+                    Traza el perímetro de tu rancho.
+                </li>
+
+                <li>
+                    <span aria-hidden="true">03</span>
+                    Consulta ubicaciones, gráficas y alertas.
+                </li>
+            </ul>
+
+            <div class="auth-project-note">
+                Prototipo académico · La demo utiliza
+                un simulador de sensores mientras
+                se integra el hardware.
+            </div>
+
+        </section>
+
+        <section class="auth-card" aria-labelledby="form-title">
+            {% block content %}{% endblock %}
+        </section>
+
+    </main>
+
+    <footer class="auth-footer">
+        Ganado Inteligente · Proyecto de
+        Ángel Armando Rodríguez Rivera
+    </footer>
+
+</body>
+</html>

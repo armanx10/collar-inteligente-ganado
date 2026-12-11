@@ -1,0 +1,132 @@
+{% extends 'auth/base.html' %}
+
+{% block title %}Mi cuenta{% endblock %}
+
+{% block content %}
+
+    <span class="auth-eyebrow">
+        TU ESPACIO
+    </span>
+
+    <h2 id="form-title">Mi cuenta</h2>
+
+    <p class="auth-subtitle">
+        {{ account_user.nombre }}<br>
+        {{ account_user.email }}
+    </p>
+
+    <div class="auth-account-actions">
+
+        <a
+            class="auth-secondary"
+            href="{{ url_for('pagina_ganado') }}"
+        >
+            Administrar mi ganado
+        </a>
+
+        <a
+            class="auth-secondary"
+            href="{{ url_for('pagina_rancho') }}"
+        >
+            Trazar mi rancho
+        </a>
+
+    </div>
+
+    <hr class="auth-rule">
+
+    <h3>Conectar el simulador</h3>
+
+    <p class="auth-subtitle">
+        Genera una clave para enviar mediciones de prueba
+        a tus animales. Esta clave permite consultar
+        tus datos y enviar lecturas.
+    </p>
+
+    {% if request.args.get('revoked') %}
+        <p class="auth-success" role="status">
+            La clave anterior quedó desactivada.
+        </p>
+    {% endif %}
+
+    {% if token %}
+
+        <div class="auth-success" role="status">
+            Clave creada. Cópiala ahora:
+            solo se muestra en esta ocasión.
+        </div>
+
+        <label class="auth-token-label" for="api-token">
+            Clave del simulador
+        </label>
+
+        <input
+            class="auth-token"
+            id="api-token"
+            value="{{ token }}"
+            readonly
+            autocomplete="off"
+            spellcheck="false"
+        >
+
+        <button
+            class="auth-secondary"
+            type="button"
+            data-copy-token
+        >
+            Copiar clave
+        </button>
+
+        <p
+            class="auth-hint"
+            data-copy-status
+            aria-live="polite"
+        ></p>
+
+    {% endif %}
+
+    <p class="auth-small-note">
+        Guárdala en el archivo <code>.env</code>
+        de tu computadora como <code>GANADO_API_TOKEN</code>.
+        No la publiques ni la incluyas en GitHub.
+    </p>
+
+    <form method="post" class="auth-form">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <button
+            class="auth-submit"
+            name="action"
+            value="generate"
+            type="submit"
+        >
+            {{ 'Renovar clave del simulador'
+               if account_user.has_token or token
+               else 'Generar clave del simulador' }}
+        </button>
+
+        {% if account_user.has_token or token %}
+
+            <p class="auth-hint">
+                Al renovar, la clave anterior deja de funcionar.
+            </p>
+
+            <button
+                class="auth-danger"
+                name="action"
+                value="revoke"
+                type="submit"
+            >
+                Desactivar clave
+            </button>
+
+        {% endif %}
+
+    </form>
+
+{% endblock %}

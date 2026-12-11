@@ -363,13 +363,10 @@ function renderizarVacas(vacas) {
 
                                 class="boton-accion ${claseBoton}"
 
-                                onclick="
-                                    cambiarEstadoVaca(
-                                        '${escaparHTML(vaca.vaca_id)}',
-                                        '${esActiva ? "inactiva" : "activa"}',
-                                        '${escaparHTML(vaca.nombre)}'
-                                    )
-                                "
+                                data-vaca-id="${escaparHTML(vaca.vaca_id)}"
+                                    data-nombre="${escaparHTML(vaca.nombre)}"
+                                    data-estado="${esActiva ? "inactiva" : "activa"}"
+                                    ${window.GanadoApp.isDemo ? 'hidden disabled' : ''}
 
                             >
 
@@ -726,3 +723,19 @@ btnLimpiar.addEventListener(
 // ======================================================
 
 cargarVacas();
+
+tabla.addEventListener("click", event => {
+    const button = event.target.closest(
+        "button[data-vaca-id]"
+    );
+
+    if (!button || window.GanadoApp.isDemo) {
+        return;
+    }
+
+    cambiarEstadoVaca(
+        button.dataset.vacaId,
+        button.dataset.estado,
+        button.dataset.nombre
+    );
+});
