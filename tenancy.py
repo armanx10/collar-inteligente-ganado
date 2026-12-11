@@ -27,31 +27,25 @@ class TenantCollection:
 
     def _scope(self, query=None):
         if not has_request_context():
-            raise RuntimeError(
-                "El acceso a datos requiere una cuenta activa."
-            )
+                raise RuntimeError("El acceso a datos requiere una cuenta activa.")
 
         if getattr(g, "is_demo", False):
-            owner = {
-                self._owner_field: {
-                    "$exists": False
+            owner = {self._owner_field: {"$exists": False}}
+            if self._collection.name != "ranchos":
+                campo_id = (
+                    "metadata.vaca_id"
+                    if self._collection.name == "mediciones"
+                    else "vaca_id"
+                )
+                owner[campo_id] = {
+                    "$nin": ["02259012", "12345678", "32145389", "0208345"]
                 }
-            }
-
         elif getattr(g, "owner_id", None):
-            owner = {
-                self._owner_field: g.owner_id
-            }
-
+            owner = {self._owner_field: g.owner_id}
         else:
             abort(401)
 
-        return {
-            "$and": [
-                owner,
-                deepcopy(query or {})
-            ]
-        }
+            return {"$and": [owner, deepcopy(query or {})]}
 
     def _require_write(self):
         if (
