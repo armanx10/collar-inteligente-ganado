@@ -96,19 +96,11 @@ a {
    ========================================================= */
 
 .navbar {
-
-    position: absolute;
-
-    top: 0;
-
-    left: 0;
-
+    position: relative;
     width: 100%;
-
     z-index: 20;
-
     color: white;
-
+    background: var(--verde-profundo);
 }
 
 
